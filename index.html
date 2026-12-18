@@ -139,8 +139,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-vi
 .ring{width:34px;height:34px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:4}
 .ring .bgc{stroke:var(--line)}
-.ring .fg{stroke:var(--acc2);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
-.fila{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px 12px 14px;margin-bottom:8px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .2s,opacity .2s;animation:in .25s ease both}
+.ring .fg{stroke:var(--acc2);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,.7,.2,1)}
+.fila{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px 12px 14px;margin-bottom:8px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .2s,opacity .2s}
+.fila.new{animation:in .3s cubic-bezier(.3,.7,.2,1) both}
 .fila::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c,transparent)}
 .fila:hover{box-shadow:var(--shadow2)}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
@@ -210,7 +211,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-vi
 .go:hover{background:var(--bg2);color:var(--acc)}
 .go svg{width:15px;height:15px}
 .fila.doing .go{color:var(--acc);background:var(--accbg)}
-.fila.doing .chk{border-color:var(--acc2);border-style:dashed}
+
 .franja{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:14px 4px 8px}
 .franja:first-of-type{margin-top:0}
 .franja i{flex:1;height:1px;background:var(--line)}
@@ -218,8 +219,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-vi
 .rev{background:var(--accbg);border:1px solid var(--acc);border-radius:var(--r);padding:12px 12px 6px;margin-bottom:22px}
 .rev h3{display:flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:2px 4px 12px}
 .rev .fila{box-shadow:none}
-.rev .chk{border-color:var(--acc2);background:linear-gradient(90deg,var(--acc2) 50%,transparent 50%)}
-.rev .chk svg{display:none}
+
 .okb{flex:none;border:0;background:var(--acc);color:var(--card);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px;cursor:pointer}
 .okb:hover{background:var(--acc2)}
 .back{flex:none;border:0;background:transparent;color:var(--mute);font-size:12px;cursor:pointer;padding:6px}
@@ -264,10 +264,11 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-vi
 .chk:hover::after{opacity:.18;transform:scale(1)}
 .chk:hover svg{opacity:0}
 .chk:active{transform:scale(.9)}
-.fila.doing .chk{border-style:solid;border-color:transparent;background:conic-gradient(var(--acc2) 0 35%,var(--line2) 35% 100%);}
-.fila.doing .chk::before{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--card)}
-.rev .chk{border:1.5px solid var(--acc2);background:var(--card)}
-.rev .chk::after{opacity:1;transform:none;inset:3px;background:linear-gradient(90deg,var(--acc2) 50%,transparent 50%)}
+.chk svg.st{width:100%;height:100%;opacity:1;transform:none;display:block}
+.fila.doing .chk,.rev .chk{border:0;background:transparent}
+.fila.doing .chk::after,.rev .chk::after{display:none}
+.fila.doing .chk:hover svg.st,.rev .chk:hover svg.st{opacity:1;transform:scale(1.08)}
+
 .hechas .chk{border-color:var(--acc2);background:var(--acc2)}
 .hechas .chk::after{display:none}
 .hechas .chk svg{width:12px;height:12px;color:var(--card)}
@@ -362,6 +363,8 @@ const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
 const LK='panel_v3',TK='panel_tok',DAY30=30*864e5;
 const LAB={trabajo:{1:'Ajuste Step 2',2:'Impacto FRC',3:'Resto'},personal:{1:'Primero',2:'Después',3:'Cuando pueda'}};
 const SVG_CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SVG_DOING='<svg class="st" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.25" stroke="var(--line2)" stroke-width="1.5"/><path d="M12 1.75a10.25 10.25 0 0 1 9.75 7.1" stroke="var(--acc2)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="var(--acc2)"/></svg>';
+const SVG_REV='<svg class="st" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.25" stroke="var(--acc2)" stroke-width="1.5"/><path d="M12 5.5a6.5 6.5 0 0 0 0 13z" fill="var(--acc2)"/></svg>';
 const SVG_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const $=id=>document.getElementById(id);
 let S={tasks:[],sha:null,dirty:false,tab:'trabajo',p:3},tok='',busy=false,again=false,timer=null;
@@ -424,7 +427,7 @@ function queueSync(){clearTimeout(timer);timer=setTimeout(sync,700)}
 /* ---------- tareas ---------- */
 const SVG_GO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const SVG_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-let draftDue='',editing=null;
+let draftDue='',editing=null,seen=null,lastFrac=null;
 const ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const IC_CAL=ic('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
 const IC_WHO=ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>');
@@ -482,9 +485,9 @@ function editor(t){
 }
 function fila(t,n,mode){
   if(editing===t.id)return editor(t);
-  const d=document.createElement('div');d.className='fila p'+t.p+(t.doing&&!t.done?' doing':'');d.dataset.id=t.id;
+  const d=document.createElement('div');d.className='fila p'+t.p+(t.doing&&!t.done&&!t.review?' doing':'')+(seen&&seen.size&&!seen.has(t.id)?' new':'');d.dataset.id=t.id;
   if(n){const k=document.createElement('span');k.className='num';k.textContent=n;d.append(k)}
-  const c=document.createElement('button');c.className='chk';c.type='button';c.innerHTML=SVG_CHK;c.dataset.a='chk';
+  const c=document.createElement('button');c.className='chk';c.type='button';c.innerHTML=mode==='rev'?SVG_REV:(t.doing&&!t.done?SVG_DOING:SVG_CHK);c.dataset.a='chk';
   c.setAttribute('aria-label',t.done?'Volver a pendiente':mode==='rev'?'Volver a pendiente':'Hecha: pasar a revisión');
   const tx=document.createElement('div');tx.className='tx';tx.dataset.a='edit';
   const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s,meta(t));
@@ -511,6 +514,7 @@ function render(){
     if(keep.f){(keep.f==='ttl'?now.querySelector('.ttl'):now.elements[keep.f]).focus()}}
 }
 function renderInner(){
+  const firstPaint=!seen;if(!seen)seen=new Set();
   $('conectar').hidden=!!tok;
   $('tabs').className='tabs '+S.tab;
   const all=live();
@@ -566,6 +570,11 @@ function renderInner(){
   const done=mine.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   if(done.length){const[det,body]=fold('Hechas',done.length,'hechas');done.slice(0,30).forEach(t=>body.append(fila(t)));rest.append(det)}
   const ed=document.querySelector('.edit .ttl');if(ed&&document.activeElement===document.body)ed.focus();
+  for(const t of S.tasks)seen.add(t.id);
+  const fg=dia.querySelector('.ring .fg');
+  if(fg){const to=C*(1-frac);
+    if(lastFrac!==null&&!firstPaint&&lastFrac!==frac){fg.style.transition='none';fg.setAttribute('stroke-dashoffset',(C*(1-lastFrac)).toFixed(2));fg.getBoundingClientRect();fg.style.transition='';fg.setAttribute('stroke-dashoffset',to.toFixed(2))}
+    lastFrac=frac}
 }
 
 /* ---------- eventos ---------- */
