@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#f3efe7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
 <title>Panel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -490,6 +497,10 @@ body.mode-nota .composer textarea{min-height:90px}
   .rev{margin-bottom:28px}
 }
 @media (min-width:1500px){main{grid-template-columns:420px minmax(0,1fr)}}
+/* PWA / móvil */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+@media (pointer:coarse){input,textarea,select{font-size:16px!important}}
+@media (display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea,.t,.ttl{user-select:text;-webkit-user-select:text}}
 </style>
 <script>
 const OWNER='guillxm',REPO='panel-datos',FILE='tasks.json',TOP=5;
@@ -1003,5 +1014,6 @@ $('fecha').textContent=now.toLocaleDateString('es-ES',{weekday:'long',day:'numer
 render();
 if(tok)sync();else status('Sin conectar');
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
