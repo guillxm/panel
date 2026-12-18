@@ -450,6 +450,28 @@ body.mode-nota .composer textarea{min-height:90px}
 .week .t{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;display:block}
 .week .meta{margin-top:6px}
 @media (min-width:1000px){.week .fila{padding:10px 26px 10px 12px}.week .fila::before{left:4px}}
+/* ===== ajustes v2 ===== */
+@media (min-width:1000px){
+  body.view-semana main{grid-template-columns:minmax(280px,320px) minmax(0,1fr)}
+  .week{align-items:stretch}
+  .wday,.wday:has(.wempty){min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .wday .wlist{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px 6px;scrollbar-width:thin}
+  .week .t{font-size:13.5px;line-height:1.3}
+}
+.sheet.small{width:min(520px,100%)}
+.sheet.small .edit{box-shadow:none;border-color:var(--hair);margin:6px 0 0}
+/* cierre amplio */
+#cierre .sheet{width:min(1080px,100%);max-height:92vh;padding:28px 28px max(28px,env(safe-area-inset-bottom))}
+#cierre .shead h2{font-size:36px}
+#cierre .nsub{font-size:14px;margin:6px 2px 20px}
+#cierre .crow{padding:18px 18px 16px 24px;border-radius:18px;margin-bottom:0}
+#cierre .crow .t{font-size:16px}
+#cierre .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+#cierre .ca{padding:10px 4px;font-size:13px}
+#cierre .cdone{padding:22px 24px}
+#cierre .cdone b{font:400 22px/1.2 var(--serif)}
+#cierre .cdone li{font-size:15px;margin-bottom:6px}
+@media (max-width:699px){#cierre .sheet{padding:20px 16px max(22px,env(safe-area-inset-bottom));max-height:94vh}#cierre .shead h2{font-size:28px}}
 /* ===== ancho completo ===== */
 @media (min-width:1000px){
   body{padding:32px clamp(28px,3vw,56px) 48px}
@@ -600,7 +622,7 @@ function editor(t){
   return f;
 }
 function fila(t,n,mode){
-  if(editing===t.id)return editor(t);
+  if(editing===t.id&&mode!=='wk')return editor(t);
   if(t.area==='nota'){
     const d=document.createElement('div');d.className='fila nota'+(seen&&seen.size&&!seen.has(t.id)?' new':'');d.dataset.id=t.id;
     const tx=document.createElement('div');tx.className='tx';tx.dataset.a='edit';const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);
@@ -641,6 +663,7 @@ function renderInner(){
   $('conectar').hidden=!!tok;
   $('tabs').className='tabs '+S.tab;
   document.body.classList.toggle('mode-nota',S.tab==='nota');
+  document.body.classList.toggle('view-semana',S.tab!=='nota'&&S.view==='semana');
   $('nuevo').placeholder=S.tab==='nota'?'Suelta lo que tengas en la cabeza…':'¿Qué te han pedido?';
   const all=live();
   for(const a of['trabajo','personal','nota']){
@@ -685,8 +708,8 @@ function renderInner(){
     if(!pend.length){const v=document.createElement('div');v.className='vacio';v.innerHTML='<b>Todo despejado</b>Nada pendiente en esta pestaña.';dia.append(v)}
     const day=pend.slice(0,TOP);
     if(S.tab==='trabajo'){
-      const B=[['Primera hora','b1',2],['Media mañana','b2',2],['Tarde','b3',1]];let i=0;
-      for(const[l,c,n]of B){const g=day.slice(i,i+n);if(!g.length)break;dia.append(franja(l,c));g.forEach((t,k)=>dia.append(fila(t,i+k+1)));i+=n}
+      const B=[['Primera hora · Ajustes Step 2','b1',1],['Media mañana · Impacto FRC','b2',2],['Tarde · Resto','b3',3]];let i=0;
+      for(const[l,c,pr]of B){const g=day.filter(t=>t.p===pr);if(!g.length)continue;dia.append(franja(l,c));g.forEach(t=>dia.append(fila(t,++i)))}
     }else day.forEach((t,i)=>dia.append(fila(t,i+1)));
     const more=pend.slice(TOP);
     if(more.length){
@@ -702,6 +725,7 @@ function renderInner(){
   if(done.length){const[det,body]=fold('Hechas',done.length,'hechas');done.slice(0,30).forEach(t=>body.append(fila(t)));rest.append(det)}
   }
   renderCierre();
+  renderEditModal();
   const ed=document.querySelector('.edit .ttl');if(ed&&document.activeElement===document.body)ed.focus();
   for(const t of S.tasks)seen.add(t.id);
   const fg=dia.querySelector('.ring .fg');
@@ -783,6 +807,13 @@ function renderNotes(mine,dia){
 }
 
 /* ---------- semana ---------- */
+function fitWeek(){
+  const g=document.querySelector('.week');if(!g)return;
+  if(innerWidth<1000){g.style.height='';return}
+  const top=g.getBoundingClientRect().top+scrollY;
+  g.style.height=Math.max(420,innerHeight-top-56)+'px';
+}
+addEventListener('resize',()=>requestAnimationFrame(fitWeek));
 function mondayOf(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*(off||0));return d}
 function renderWeek(pend,dia){
   const off=S.wk||0,mon=mondayOf(off),sun=new Date(mon);sun.setDate(sun.getDate()+6);
@@ -797,16 +828,32 @@ function renderWeek(pend,dia){
     const c=document.createElement('div');c.className='wday '+(cls||'');
     const hh=document.createElement('div');hh.className='wh';const b=document.createElement('b');b.textContent=title;const s=document.createElement('span');s.textContent=sub;hh.append(b,s);c.append(hh);
     if(!items.length){const e=document.createElement('div');e.className='wempty';e.textContent='—';c.append(e)}
-    items.forEach(t=>c.append(fila(t,0,'wk')));grid.append(c);
+    const wl=document.createElement('div');wl.className='wlist';items.forEach(t=>wl.append(fila(t,0,'wk')));if(items.length)c.append(wl);grid.append(c);
   };
   const t0=todayS(),ms=ymd(mon);
   if(off===0){const late=pend.filter(t=>t.due&&t.due<ms);if(late.length)col('Vencidas',late.length+'','late',late)}
   for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const s=ymd(d);
     const items=pend.filter(t=>t.due===s);
     col(DOW[d.getDay()].replace(/^./,c=>c.toUpperCase()),d.getDate()+'',(s===t0?'today ':'')+(s<t0?'past ':'')+(i>4?'we':''),items)}
-  dia.append(grid);
+  dia.append(grid);requestAnimationFrame(fitWeek);
   const nod=pend.filter(t=>!t.due).length;
   if(nod){const f=document.createElement('p');f.className='nsub';f.textContent=nod+(nod===1?' tarea sin fecha':' tareas sin fecha')+': están en la vista Mi día.';dia.append(f)}
+}
+
+/* ---------- edición en ventana (vista semana) ---------- */
+function renderEditModal(){
+  let ov=$('editov');
+  const t=editing&&S.view==='semana'&&S.tab!=='nota'&&S.tasks.find(x=>x.id===editing);
+  if(!t){if(ov)ov.remove();return}
+  const prev=ov&&ov.querySelector('.edit'),keep=prev&&prev.dataset.id===t.id&&{t:prev.querySelector('.ttl').value,w:prev.elements.who.value,d:prev.elements.due.value};
+  if(!ov){ov=document.createElement('div');ov.id='editov';ov.className='ov';document.body.append(ov)}
+  ov.replaceChildren();
+  const sh=document.createElement('div');sh.className='sheet small';
+  const hd=document.createElement('div');hd.className='shead';const h=document.createElement('h2');h.textContent='Editar tarea';
+  const x=document.createElement('button');x.type='button';x.className='go';x.dataset.a='cancel';x.innerHTML=SVG_DEL;x.setAttribute('aria-label','Cerrar');
+  const f=editor(t);hd.append(h);sh.append(hd,f);ov.append(sh);
+  if(keep){f.querySelector('.ttl').value=keep.t;f.elements.who.value=keep.w;f.elements.due.value=keep.d}
+  else setTimeout(()=>{const a=f.querySelector('.ttl');a.focus();a.setSelectionRange(a.value.length,a.value.length)},0);
 }
 
 /* ---------- cierre del día ---------- */
@@ -830,6 +877,7 @@ function renderCierre(){
   const sub=document.createElement('p');sub.className='nsub';
   sub.textContent=left.length?'Decide qué pasa con cada una. '+left.length+' de '+items.length+' por decidir.':'Todo decidido.';sh.append(sub);
   if(left.length){
+    const cl=document.createElement('div');cl.className='clist';sh.append(cl);
     left.forEach(t=>{
       const r=document.createElement('div');r.className='crow p'+t.p;
       const tx=document.createElement('div');tx.className='tx';const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s,meta(t));r.append(tx);
@@ -839,10 +887,10 @@ function renderCierre(){
         f.querySelector('input').value=cierreTxt;r.append(f);
       }else{
         const acts=document.createElement('div');acts.className='cacts';
-        for(const[k,l]of[['sigue','Sigue'],['manana','Mañana'],['partir','Partir'],['soltar','Soltar']]){const b=document.createElement('button');b.type='button';b.className='ca '+k;b.dataset.ca=k;b.dataset.id=t.id;b.textContent=l;acts.append(b)}
+        for(const[k,l]of[['sigue','Sigue'],['manana','Mañana'],['partir','Partir'],['soltar','Borrar']]){const b=document.createElement('button');b.type='button';b.className='ca '+k;b.dataset.ca=k;b.dataset.id=t.id;b.textContent=l;acts.append(b)}
         r.append(acts);
       }
-      sh.append(r);
+      cl.append(r);
     });
   }else{
     const next=live().filter(t=>t.area===S.tab&&!t.done&&!t.review).sort(order).slice(0,3);
@@ -893,6 +941,7 @@ document.addEventListener('click',e=>{
   const w=e.target.closest('[data-wk]');if(w){S.wk=w.dataset.wk==='0'?0:(S.wk||0)+(+w.dataset.wk);persist();render();return}
   if(e.target.closest('[data-cierre]')){cierreOpen=true;handled.clear();cierrePart=null;cierreTxt='';render();return}
   if(e.target.id==='cierre'){cierreOpen=false;render();return}
+  if(e.target.id==='editov'){editing=null;render();return}
   const ca=e.target.closest('[data-ca]');
   if(ca&&ca.tagName==='BUTTON'){
     const k=ca.dataset.ca,t=ca.dataset.id&&S.tasks.find(x=>x.id===ca.dataset.id);
