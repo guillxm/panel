@@ -720,7 +720,7 @@ function renderInner(){
   const sod=new Date();sod.setHours(0,0,0,0);
   doneTodayN=mine.filter(t=>t.done&&(t.doneAt||0)>=sod.getTime()).length+revs.length;
   const dayTotal=pend.length+doneTodayN;frac=dayTotal?doneTodayN/dayTotal:0;
-  const curso=S.tab==='trabajo'?pend.filter(t=>t.doing):[];
+  const curso=pend.filter(t=>t.doing);
   if(curso.length){
     const r=document.createElement('div');r.className='rev curso';
     const h3=document.createElement('h3');h3.textContent='En curso · '+curso.length;r.append(h3);
@@ -744,7 +744,7 @@ function renderInner(){
     cb.textContent=S.closed===todayS()+S.tab?'Día cerrado':'Cerrar el día';
     right.append(pg,cb);hd.append(right);dia.append(hd);
     if(!pend.length&&!curso.length){const v=document.createElement('div');v.className='vacio';v.innerHTML='<b>Todo despejado</b>Nada pendiente en esta pestaña.';dia.append(v)}
-    const day=S.tab==='trabajo'?pend.filter(t=>!t.doing):pend;
+    const day=pend.filter(t=>!t.doing);
     if(S.tab==='trabajo'){
       const B=[['Primera hora · Ajustes Step 2','b1',1],['Media mañana · Impacto FRC','b2',2],['Tarde · Resto','b3',3]];let i=0;
       for(const[l,c,pr]of B){const g=day.filter(t=>t.p===pr);if(!g.length)continue;dia.append(franja(l,c,g.length));g.forEach(t=>{const r=fila(t,++i);r.classList.add('g-'+c);dia.append(r)})}
