@@ -687,7 +687,7 @@ function renderInner(){
   const revs=mine.filter(t=>t.review&&!t.done).sort((a,b)=>(a.reviewAt||0)-(b.reviewAt||0));
   const sod=new Date();sod.setHours(0,0,0,0);
   doneTodayN=mine.filter(t=>t.done&&(t.doneAt||0)>=sod.getTime()).length+revs.length;
-  const dayTotal=Math.min(pend.length,TOP)+doneTodayN;frac=dayTotal?doneTodayN/dayTotal:0;
+  const dayTotal=pend.length+doneTodayN;frac=dayTotal?doneTodayN/dayTotal:0;
   if(revs.length){
     const r=document.createElement('div');r.className='rev';
     const h3=document.createElement('h3');h3.textContent='Por revisar · '+revs.length;r.append(h3);
@@ -706,20 +706,11 @@ function renderInner(){
     cb.textContent=S.closed===todayS()+S.tab?'Día cerrado':'Cerrar el día';
     right.append(pg,cb);hd.append(right);dia.append(hd);
     if(!pend.length){const v=document.createElement('div');v.className='vacio';v.innerHTML='<b>Todo despejado</b>Nada pendiente en esta pestaña.';dia.append(v)}
-    const day=pend.slice(0,TOP);
+    const day=pend;
     if(S.tab==='trabajo'){
       const B=[['Primera hora · Ajustes Step 2','b1',1],['Media mañana · Impacto FRC','b2',2],['Tarde · Resto','b3',3]];let i=0;
       for(const[l,c,pr]of B){const g=day.filter(t=>t.p===pr);if(!g.length)continue;dia.append(franja(l,c));g.forEach(t=>dia.append(fila(t,++i)))}
     }else day.forEach((t,i)=>dia.append(fila(t,i+1)));
-    const more=pend.slice(TOP);
-    if(more.length){
-      const[det,body]=fold('El resto de la lista',more.length);
-      det.addEventListener('toggle',()=>{if(!det.open||body.childElementCount)return;
-        for(const p of[1,2,3]){const g=more.filter(t=>t.p===p);if(!g.length)continue;const l=document.createElement('div');l.className='sub p'+p;l.textContent=LAB[S.tab][p];body.append(l);g.forEach(t=>body.append(fila(t)))}});
-      if(S.openRest){det.open=true}
-      det.addEventListener('toggle',()=>{S.openRest=det.open;persist()});
-      rest.append(det);
-    }
   }else{dia.append(hd);renderWeek(pend,dia)}
   const done=mine.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   if(done.length){const[det,body]=fold('Hechas',done.length,'hechas');done.slice(0,30).forEach(t=>body.append(fila(t)));rest.append(det)}
