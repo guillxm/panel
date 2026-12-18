@@ -2,92 +2,189 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
 <title>Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6f6e68;--line:#e4e2da;--acc:#2f6f5e;--accbg:#e3efe9;--p1:#b4531f;--p2:#8a6d12;--p3:#6f6e68;--err:#b4231f}
-@media (prefers-color-scheme:dark){:root{--bg:#141514;--card:#1d1f1e;--ink:#ecebe6;--mute:#9a9992;--line:#2c2e2c;--acc:#6fc2a8;--accbg:#1f3029;--p1:#e08a55;--p2:#d9b648;--p3:#9a9992;--err:#ef7b76}}
+:root{
+  --bg:#f3efe7;--bg2:#ebe5d9;--card:#fffdf9;--ink:#1b1a17;--ink2:#4a4842;--mute:#8a867c;--line:#e3ddd0;--line2:#d6cfbf;
+  --acc:#1f5c4a;--acc2:#2e7d65;--accbg:#dcebe3;
+  --p1:#c4522a;--p1bg:#f8e3d8;--p2:#b0870f;--p2bg:#f5ecd0;--p3:#7d7a71;--p3bg:#ece8df;
+  --err:#b4231f;--shadow:0 1px 2px rgba(40,30,10,.05),0 4px 14px rgba(40,30,10,.06);--shadow2:0 2px 4px rgba(40,30,10,.06),0 12px 32px rgba(40,30,10,.10);
+  --r:16px;--serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121311;--bg2:#191b18;--card:#1c1e1b;--ink:#efece4;--ink2:#c9c5bb;--mute:#8d897f;--line:#2a2d29;--line2:#353933;
+  --acc:#7cc9ad;--acc2:#5fb595;--accbg:#1d2e27;
+  --p1:#ef8a5f;--p1bg:#3a2419;--p2:#e2bd52;--p2bg:#342c15;--p3:#a19d93;--p3bg:#262825;
+  --err:#ef7b76;--tab:#2c302b;--shadow:0 1px 2px rgba(0,0,0,.3);--shadow2:0 8px 28px rgba(0,0,0,.4)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
-main{max-width:560px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-h1{font-size:22px;margin:4px 0 0;font-weight:650}
-#sync{font-size:12px;color:var(--mute);text-align:right}
-#sync.err{color:var(--err)}
-#fecha{color:var(--mute);font-size:14px;text-transform:capitalize;margin-bottom:14px}
-.tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:12px;margin-bottom:14px}
-.tabs button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:600;padding:10px;border-radius:9px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.tabs span{font-weight:500;opacity:.7;margin-left:4px}
-form{display:flex;gap:8px;margin-bottom:8px}
-textarea,input[type=password]{flex:1;min-width:0;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-textarea{resize:vertical;min-height:46px}
-textarea:focus,input:focus{outline:2px solid var(--acc)}
-.add{border:0;background:var(--acc);color:var(--bg);font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer;align-self:stretch}
-.pri{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
-.pri button{border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:13px;padding:5px 11px;border-radius:99px;cursor:pointer}
-.pri button[aria-pressed=true]{background:var(--accbg);color:var(--acc);border-color:var(--acc)}
-.hint{font-size:12px;color:var(--mute);margin:0 0 18px}
-h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
-.fila{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px 10px 12px;margin-bottom:6px}
-.chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);background:transparent;cursor:pointer;padding:0;color:transparent;font-size:14px;line-height:1}
-.chk:hover{border-color:var(--acc)}
-.t{flex:1;min-width:0;overflow-wrap:anywhere}
-.tag{flex:none;border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:6px}
-.tag.p1{color:var(--p1)}.tag.p2{color:var(--p2)}.tag.p3{color:var(--p3)}
-.del{flex:none;border:0;background:transparent;color:var(--mute);font-size:18px;line-height:1;cursor:pointer;padding:6px}
-.sec{margin-bottom:22px}
-.vacio{color:var(--mute);font-size:14px;padding:4px 2px}
-details{margin-bottom:16px}
-summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
-.hechas .fila{opacity:.65}.hechas .t{text-decoration:line-through}
-.hechas .chk{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.sub{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
-.card p{margin:0 0 10px;font-size:14px}
-.card ol{margin:0 0 12px;padding-left:20px;font-size:14px}
-.card a{color:var(--acc)}
-.btn{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;
+  padding:max(20px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom));
+  background-image:radial-gradient(1200px 500px at 100% -10%,var(--accbg),transparent 60%)}
+main{max-width:600px;margin:0 auto}
+button{font:inherit;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* cabecera */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:6px 0 22px}
+#saludo{font:600 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+#fecha{font:400 34px/1.05 var(--serif);letter-spacing:-.01em;margin:0}
+#fecha::first-letter{text-transform:uppercase}
+#sync{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);
+  padding:6px 11px 6px 9px;border-radius:99px;white-space:nowrap;box-shadow:var(--shadow);margin-top:2px}
+#sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mute)}
+#sync.ok::before{background:var(--acc2);box-shadow:0 0 0 3px var(--accbg)}
+#sync.busy::before{background:var(--p2);animation:pulse 1s ease-in-out infinite}
+#sync.err{color:var(--err);white-space:normal;max-width:200px}
+#sync.err::before{background:var(--err)}
+@keyframes pulse{50%{opacity:.3}}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1>Panel</h1><div id="sync"></div></div>
-<div id="fecha"></div>
-
-<div id="conectar" class="card" hidden>
-  <p><strong>Conecta este dispositivo</strong> para que tus tareas se sincronicen. Solo se hace una vez por dispositivo.</p>
-  <ol>
-    <li>Crea un token en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li>
-    <li>En "Repository access" elige <em>Only select repositories</em> y marca solo <strong>panel-datos</strong>.</li>
-    <li>En "Permissions → Repository" pon <strong>Contents: Read and write</strong>.</li>
-    <li>Pega el token aquí.</li>
-  </ol>
-  <form id="ftok" autocomplete="off">
-    <input id="tkin" type="password" placeholder="Token de GitHub" aria-label="Token de GitHub">
-    <button class="add" type="submit">Conectar</button>
-  </form>
+<div class="top">
+  <div><div id="saludo">Hola</div><h1 id="fecha"></h1></div>
+  <div id="sync" role="status"></div>
 </div>
 
-<div class="tabs" role="tablist">
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+#conectar{padding:20px;margin-bottom:22px;border-color:var(--acc)}
+#conectar h3{font:600 20px/1.2 var(--serif);margin:0 0 6px}
+#conectar p{margin:0 0 12px;color:var(--ink2)}
+#conectar ol{margin:0 0 16px;padding-left:20px;color:var(--ink2)}
+#conectar li{margin-bottom:4px}
+#conectar a{color:var(--acc);font-weight:600}
+.row{display:flex;gap:8px}
+.input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);color:var(--ink)}
+.primary{border:0;background:var(--acc);color:var(--card);font-weight:600;border-radius:12px;padding:0 18px;cursor:pointer;transition:transform .1s,background .2s}
+.primary:hover{background:var(--acc2)}.primary:active{transform:scale(.97)}
+</style>
+<section id="conectar" class="card" hidden>
+  <h3>Conecta este dispositivo</h3>
+  <p>Así tus tareas se sincronizan entre el PC y el móvil. Solo se hace una vez por dispositivo.</p>
+  <ol>
+    <li>Crea un token en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li>
+    <li>Repository access: <em>Only select repositories</em> → <strong>panel-datos</strong>.</li>
+    <li>Permissions → <strong>Contents: Read and write</strong>.</li>
+    <li>Pégalo aquí.</li>
+  </ol>
+  <form id="ftok" class="row" autocomplete="off">
+    <input id="tkin" class="input" type="password" placeholder="Token de GitHub" aria-label="Token de GitHub">
+    <button class="primary" type="submit">Conectar</button>
+  </form>
+</section>
+
+<style>
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border:1px solid var(--line);padding:4px;border-radius:14px;margin-bottom:18px}
+.tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--tab,var(--card));border-radius:10px;box-shadow:var(--shadow);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.tabs.personal::before{transform:translateX(100%)}
+.tabs button{position:relative;z-index:1;border:0;background:transparent;color:var(--mute);font-weight:600;padding:11px 8px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs span:empty{display:none}
+.tabs span{font-size:12px;font-weight:600;min-width:22px;padding:2px 7px;border-radius:99px;background:var(--line);color:var(--ink2)}
+.tabs button[aria-selected=true] span{background:var(--accbg);color:var(--acc)}
+</style>
+<div class="tabs" role="tablist" id="tabs">
   <button role="tab" id="tab-trabajo" aria-selected="true">Trabajo<span id="n-trabajo"></span></button>
   <button role="tab" id="tab-personal" aria-selected="false">Personal<span id="n-personal"></span></button>
 </div>
 
-<form id="f" autocomplete="off">
-  <textarea id="nuevo" rows="1" placeholder="Apunta o pega tareas (una por línea)…" aria-label="Nuevas tareas"></textarea>
-  <button class="add" type="submit" aria-label="Añadir">+</button>
-</form>
-<div class="pri" id="pri" aria-label="Prioridad"></div>
-<p class="hint">Cada línea es una tarea. Puedes pegar aquí el texto de la libreta.</p>
+<style>
+.composer{padding:6px;margin-bottom:28px;transition:box-shadow .2s,border-color .2s}
+.composer:focus-within{border-color:var(--acc);box-shadow:var(--shadow2)}
+#f{display:flex;gap:6px;align-items:flex-end}
+#nuevo{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 12px 10px;border:0;background:transparent;color:var(--ink);resize:none;min-height:46px;max-height:180px}
+#nuevo::placeholder{color:var(--mute)}
+#nuevo:focus-visible{outline:none}
+.add{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--acc);color:var(--card);cursor:pointer;display:grid;place-items:center;transition:transform .1s,background .2s;margin:0 2px 2px 0}
+.add:hover{background:var(--acc2)}.add:active{transform:scale(.94)}
+.add svg{width:20px;height:20px}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);margin:4px 6px 0;padding:8px 0 4px;flex-wrap:wrap}
+.pri{display:flex;gap:6px;flex-wrap:wrap}
+.pri button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-size:13px;font-weight:500;padding:5px 11px 5px 9px;border-radius:99px;cursor:pointer;transition:all .15s}
+.pri button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pri button[aria-pressed=true]{background:var(--cb);border-color:var(--c);color:var(--ink)}
+.hint{font-size:12px;color:var(--mute)}
+</style>
+<section class="card composer">
+  <form id="f" autocomplete="off">
+    <textarea id="nuevo" rows="1" placeholder="¿Qué te han pedido?" aria-label="Nuevas tareas"></textarea>
+    <button class="add" type="submit" aria-label="Añadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </form>
+  <div class="cbar"><div class="pri" id="pri" aria-label="Prioridad"></div><span class="hint">Una tarea por línea</span></div>
+</section>
 
-<div id="dia" class="sec"></div>
+<style>
+.dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dhead h2{font:400 26px/1 var(--serif);margin:0;letter-spacing:-.01em}
+.prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+.ring{width:34px;height:34px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}
+.ring .bgc{stroke:var(--line)}
+.ring .fg{stroke:var(--acc2);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.fila{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px 12px 14px;margin-bottom:8px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .2s,opacity .2s;animation:in .25s ease both}
+.fila::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c,transparent)}
+.fila:hover{box-shadow:var(--shadow2)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+#dia .fila{padding:16px 8px 16px 14px}
+.num{flex:none;font:400 22px/1 var(--serif);color:var(--mute);width:20px;text-align:center}
+.chk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);background:transparent;cursor:pointer;padding:0;display:grid;place-items:center;transition:all .18s}
+.chk svg{width:14px;height:14px;opacity:0;transform:scale(.5);transition:all .18s}
+.chk:hover{border-color:var(--acc2);background:var(--accbg)}
+.chk:hover svg{opacity:.5;transform:scale(1)}
+.t{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+#dia .t{font-size:16px}
+.tag{flex:none;border:0;background:var(--cb);color:var(--c);font-size:11.5px;font-weight:600;cursor:pointer;padding:5px 10px;border-radius:99px;white-space:nowrap;transition:filter .15s}
+.tag:hover{filter:brightness(.95)}
+.del{flex:none;width:30px;height:30px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:8px;display:grid;place-items:center;opacity:.55;transition:all .15s}
+.del:hover{opacity:1;background:var(--bg2);color:var(--err)}
+.del svg{width:15px;height:15px}
+.p1{--c:var(--p1);--cb:var(--p1bg)}.p2{--c:var(--p2);--cb:var(--p2bg)}.p3{--c:var(--p3);--cb:var(--p3bg)}
+.vacio{text-align:center;padding:34px 20px;border:1.5px dashed var(--line2);border-radius:var(--r);color:var(--mute)}
+.vacio b{display:block;font:400 20px/1.2 var(--serif);color:var(--ink2);margin-bottom:4px}
+#dia{margin-bottom:26px}
+</style>
+<section id="dia"></section>
+
+<style>
+.fold{margin-bottom:14px}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;color:var(--ink2);font-weight:600;font-size:14px;transition:background .15s}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:hover{background:var(--bg2)}
+.fold>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.fold[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
+.fold>summary em{font-style:normal;color:var(--mute);font-weight:500;margin-left:8px;margin-right:auto}
+.fold .body{padding:4px 0 6px}
+.sub{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:14px 4px 8px}
+.sub::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.hechas .fila{opacity:.6;box-shadow:none;background:transparent}
+.hechas .fila::before{display:none}
+.hechas .t{text-decoration:line-through;text-decoration-color:var(--mute);color:var(--mute)}
+.hechas .chk{background:var(--acc2);border-color:var(--acc2);color:var(--card)}
+.hechas .chk svg{opacity:1;transform:none}
+.ajustes{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}
+.ajustes .body{display:flex;gap:8px;flex-wrap:wrap;padding:6px 14px}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-size:13px;font-weight:500;padding:8px 14px;border-radius:10px;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.danger:hover{border-color:var(--err);color:var(--err)}
+</style>
 <div id="resto"></div>
 
-<details>
+<details class="fold ajustes">
   <summary>Ajustes</summary>
-  <button type="button" class="btn" id="refrescar">Sincronizar ahora</button>
-  <button type="button" class="btn" id="desconectar">Desconectar este dispositivo</button>
+  <div class="body">
+    <button type="button" class="btn" id="refrescar">Sincronizar ahora</button>
+    <button type="button" class="btn danger" id="desconectar">Desconectar este dispositivo</button>
+  </div>
 </details>
 </main>
 
@@ -96,6 +193,8 @@ const OWNER='guillxm',REPO='panel-datos',FILE='tasks.json',TOP=5;
 const API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
 const LK='panel_v3',TK='panel_tok',DAY30=30*864e5;
 const LAB={trabajo:{1:'Ajuste Step 2',2:'Impacto FRC',3:'Resto'},personal:{1:'Primero',2:'Después',3:'Cuando pueda'}};
+const SVG_CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SVG_DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const $=id=>document.getElementById(id);
 let S={tasks:[],sha:null,dirty:false,tab:'trabajo',p:3},tok='',busy=false,again=false,timer=null;
 try{tok=localStorage.getItem(TK)||''}catch(e){}
@@ -116,7 +215,7 @@ function merge(a,b){
   return[...m.values()].filter(t=>!(t.deleted&&(t.updated||0)<lim));
 }
 const canon=a=>JSON.stringify([...a].sort((x,y)=>x.id<y.id?-1:1));
-function status(txt,err){const s=$('sync');s.textContent=txt;s.className=err?'err':''}
+function status(txt,kind){const s=$('sync');s.textContent=txt;s.className=kind||''}
 async function pull(){
   const r=await gh('GET');
   if(r.status===404)return{tasks:[],sha:null};
@@ -129,24 +228,24 @@ async function pull(){
 async function sync(){
   if(!tok)return;
   if(busy){again=true;return}
-  busy=true;status('Sincronizando…');
+  busy=true;status('Sincronizando','busy');
   try{
     for(let i=0;i<4;i++){
       const rem=await pull();
       const merged=merge(S.tasks,rem.tasks);
       S.tasks=merged;
-      if(canon(merged)===canon(rem.tasks)){S.sha=rem.sha;S.dirty=false;persist();render();status('Sincronizado');return}
+      if(canon(merged)===canon(rem.tasks)){S.sha=rem.sha;S.dirty=false;persist();render();status('Sincronizado','ok');return}
       const body={message:'panel: sync',content:b64enc(JSON.stringify({v:1,tasks:merged},null,1))};
       if(rem.sha)body.sha=rem.sha;
       const res=await gh('PUT',body);
-      if(res.ok){const j=await res.json();S.sha=j.content.sha;S.dirty=false;persist();render();status('Sincronizado');return}
+      if(res.ok){const j=await res.json();S.sha=j.content.sha;S.dirty=false;persist();render();status('Sincronizado','ok');return}
       if(res.status===401||res.status===403){const e=new Error('auth');e.auth=true;throw e}
       if(res.status!==409&&res.status!==422)throw new Error('http '+res.status);
     }
-    status('No se pudo sincronizar. Se reintentará.',true);
+    status('No se pudo sincronizar','err');
   }catch(e){
-    if(e.auth){tok='';try{localStorage.removeItem(TK)}catch(_){}render();status('Token no válido o sin permiso. Vuelve a conectar.',true)}
-    else{persist();status(S.dirty?'Sin conexión: se sincronizará luego.':'Sin conexión.',true)}
+    if(e.auth){tok='';try{localStorage.removeItem(TK)}catch(_){}render();status('Token no válido: vuelve a conectar','err')}
+    else{persist();status(S.dirty?'Sin conexión · pendiente':'Sin conexión','err')}
   }finally{
     busy=false;
     if(again){again=false;sync()}
@@ -164,40 +263,57 @@ function add(){
   lines.forEach((title,i)=>S.tasks.push({id:uid(),area:S.tab,p:S.p,title,done:false,created:now+i,updated:now+i}));
   el.value='';el.style.height='';S.dirty=true;persist();render();queueSync();el.focus();
 }
-function fila(t){
-  const d=document.createElement('div');d.className='fila';d.dataset.id=t.id;
-  const c=document.createElement('button');c.className='chk';c.type='button';c.textContent='✓';c.dataset.a='chk';
+function fila(t,n){
+  const d=document.createElement('div');d.className='fila p'+t.p;d.dataset.id=t.id;
+  if(n){const k=document.createElement('span');k.className='num';k.textContent=n;d.append(k)}
+  const c=document.createElement('button');c.className='chk';c.type='button';c.innerHTML=SVG_CHK;c.dataset.a='chk';
   c.setAttribute('aria-label',t.done?'Marcar como pendiente':'Marcar como hecha');
   const s=document.createElement('span');s.className='t';s.textContent=t.title;
   d.append(c,s);
-  if(!t.done){const g=document.createElement('button');g.className='tag p'+t.p;g.type='button';g.dataset.a='pri';g.textContent=LAB[t.area][t.p];g.setAttribute('aria-label','Cambiar prioridad');d.append(g)}
-  const x=document.createElement('button');x.className='del';x.type='button';x.dataset.a='del';x.textContent='×';x.setAttribute('aria-label','Borrar');
+  if(!t.done){const g=document.createElement('button');g.className='tag';g.type='button';g.dataset.a='pri';g.textContent=LAB[t.area][t.p];g.setAttribute('aria-label','Cambiar prioridad');d.append(g)}
+  const x=document.createElement('button');x.className='del';x.type='button';x.dataset.a='del';x.innerHTML=SVG_DEL;x.setAttribute('aria-label','Borrar');
   d.append(x);return d;
+}
+function fold(label,count,cls){
+  const det=document.createElement('details');det.className='fold '+(cls||'');
+  const sm=document.createElement('summary');sm.textContent=label;const em=document.createElement('em');em.textContent=count;sm.append(em);
+  const body=document.createElement('div');body.className='body';det.append(sm,body);return[det,body];
 }
 function render(){
   $('conectar').hidden=!!tok;
+  $('tabs').className='tabs '+S.tab;
   const all=live();
   for(const a of['trabajo','personal']){
     $('tab-'+a).setAttribute('aria-selected',String(a===S.tab));
-    const n=all.filter(t=>t.area===a&&!t.done).length;$('n-'+a).textContent=n?'('+n+')':'';
+    const n=all.filter(t=>t.area===a&&!t.done).length;$('n-'+a).textContent=n?n:'';
   }
   const pr=$('pri');pr.replaceChildren();
-  for(const p of[1,2,3]){const b=document.createElement('button');b.type='button';b.dataset.p=p;b.textContent=LAB[S.tab][p];b.setAttribute('aria-pressed',String(S.p===p));pr.append(b)}
+  for(const p of[1,2,3]){const b=document.createElement('button');b.type='button';b.className='p'+p;b.dataset.p=p;b.textContent=LAB[S.tab][p];b.setAttribute('aria-pressed',String(S.p===p));pr.append(b)}
   const mine=all.filter(t=>t.area===S.tab);
   const pend=mine.filter(t=>!t.done).sort(byPri);
+  const sod=new Date();sod.setHours(0,0,0,0);
+  const doneToday=mine.filter(t=>t.done&&(t.doneAt||0)>=sod.getTime()).length;
+  const dayTotal=Math.min(pend.length,TOP)+doneToday,frac=dayTotal?doneToday/dayTotal:0,C=2*Math.PI*13;
+
   const dia=$('dia');dia.replaceChildren();
-  const h=document.createElement('h2');h.textContent='Mi día';dia.append(h);
-  if(!pend.length){const v=document.createElement('div');v.className='vacio';v.textContent='Nada pendiente.';dia.append(v)}
-  pend.slice(0,TOP).forEach(t=>dia.append(fila(t)));
+  const hd=document.createElement('div');hd.className='dhead';
+  const h=document.createElement('h2');h.textContent='Mi día';
+  const pg=document.createElement('div');pg.className='prog';
+  pg.innerHTML='<span></span><svg class="ring" viewBox="0 0 34 34"><circle class="bgc" cx="17" cy="17" r="13"/><circle class="fg" cx="17" cy="17" r="13" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-frac)).toFixed(1)+'"/></svg>';
+  pg.firstChild.textContent=doneToday+' de '+dayTotal+' hoy';
+  hd.append(h,pg);dia.append(hd);
+  if(!pend.length){const v=document.createElement('div');v.className='vacio';v.innerHTML='<b>Todo despejado</b>Nada pendiente en esta pestaña.';dia.append(v)}
+  pend.slice(0,TOP).forEach((t,i)=>dia.append(fila(t,i+1)));
+
   const rest=$('resto');rest.replaceChildren();
   const more=pend.slice(TOP);
   if(more.length){
-    const det=document.createElement('details');const sm=document.createElement('summary');sm.textContent='El resto de la lista ('+more.length+')';det.append(sm);
-    for(const p of[1,2,3]){const g=more.filter(t=>t.p===p);if(!g.length)continue;const l=document.createElement('div');l.className='sub';l.textContent=LAB[S.tab][p];det.append(l);g.forEach(t=>det.append(fila(t)))}
+    const[det,body]=fold('El resto de la lista',more.length);
+    for(const p of[1,2,3]){const g=more.filter(t=>t.p===p);if(!g.length)continue;const l=document.createElement('div');l.className='sub p'+p;l.textContent=LAB[S.tab][p];body.append(l);g.forEach(t=>body.append(fila(t)))}
     rest.append(det);
   }
   const done=mine.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  if(done.length){const det=document.createElement('details');det.className='hechas';const sm=document.createElement('summary');sm.textContent='Hechas ('+done.length+')';det.append(sm);done.slice(0,30).forEach(t=>det.append(fila(t)));rest.append(det)}
+  if(done.length){const[det,body]=fold('Hechas',done.length,'hechas');done.slice(0,30).forEach(t=>body.append(fila(t)));rest.append(det)}
 }
 
 /* ---------- eventos ---------- */
@@ -213,20 +329,23 @@ document.addEventListener('click',e=>{
 $('pri').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.p=+b.dataset.p;persist();render()});
 for(const a of['trabajo','personal'])$('tab-'+a).addEventListener('click',()=>{S.tab=a;persist();render()});
 $('f').addEventListener('submit',e=>{e.preventDefault();add()});
-$('nuevo').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'});
+$('nuevo').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add()}});
+$('nuevo').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,180)+'px'});
 $('ftok').addEventListener('submit',e=>{
   e.preventDefault();const v=$('tkin').value.trim();if(!v)return;
-  tok=v;$('tkin').value='';try{localStorage.setItem(TK,tok)}catch(_){status('Este navegador no deja guardar el token.',true)}
+  tok=v;$('tkin').value='';try{localStorage.setItem(TK,tok)}catch(_){status('No se pudo guardar el token','err')}
   render();sync();
 });
 $('refrescar').addEventListener('click',sync);
-$('desconectar').addEventListener('click',()=>{tok='';try{localStorage.removeItem(TK)}catch(_){}render();status('Dispositivo desconectado.')});
+$('desconectar').addEventListener('click',()=>{tok='';try{localStorage.removeItem(TK)}catch(_){}render();status('Desconectado')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 addEventListener('online',sync);
 setInterval(()=>{if(!document.hidden&&!S.dirty)sync()},60000);
-$('fecha').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const now=new Date(),hh=now.getHours();
+$('saludo').textContent=hh<6?'Buenas noches':hh<14?'Buenos días':hh<21?'Buenas tardes':'Buenas noches';
+$('fecha').textContent=now.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 render();
-if(tok)sync();else status('Sin conectar: solo se guarda en este dispositivo.');
+if(tok)sync();else status('Sin conectar');
 </script>
 </body>
 </html>
