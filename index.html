@@ -857,8 +857,10 @@ function renderCierre(){
   if(!cierreOpen){if(ov)ov.remove();return}
   const keepFocus=document.activeElement&&document.activeElement.id==='partirIn';
   if(!ov){ov=document.createElement('div');ov.id='cierre';ov.className='ov';document.body.append(ov)}
+  const prev=ov.querySelector('.sheet'),sc=prev?prev.scrollTop:0;
   ov.replaceChildren();
   const sh=document.createElement('div');sh.className='sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Cierre del día');
+  if(prev)sh.style.animation='none';
   const items=cierreItems(),left=items.filter(t=>!handled.has(t.id));
   const hd=document.createElement('div');hd.className='shead';
   const h=document.createElement('h2');h.textContent='Cierre del día';
@@ -890,7 +892,7 @@ function renderCierre(){
     sh.append(box);
     const ok=document.createElement('button');ok.type='button';ok.className='primary full';ok.dataset.ca='finish';ok.textContent='Listo, día cerrado';sh.append(ok);
   }
-  ov.append(sh);
+  ov.append(sh);if(prev)sh.scrollTop=sc;
   if(keepFocus){const i=$('partirIn');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 }
 
