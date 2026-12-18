@@ -501,6 +501,21 @@ body.mode-nota .composer textarea{min-height:90px}
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 @media (pointer:coarse){input,textarea,select{font-size:16px!important}}
 @media (display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea,.t,.ttl{user-select:text;-webkit-user-select:text}}
+/* confirmar borrado */
+.armed{color:#fff!important;background:var(--err)!important;border-color:var(--err)!important;width:auto!important;padding:0 12px!important;border-radius:99px!important;font-size:12.5px;font-weight:600;white-space:nowrap}
+.edit .del2.armed{padding:6px 12px!important}
+.edit .acts{flex-wrap:wrap}
+/* franjas plegables (móvil) */
+.fcount{display:none}
+@media (max-width:699px){
+  .franja[data-fold]{cursor:pointer;padding:8px 4px;margin-left:0;margin-right:0;-webkit-user-select:none;user-select:none}
+  .fcount{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:var(--bg2);color:var(--ink2);font-size:11px;letter-spacing:0}
+  .franja[data-fold]::after{content:"";width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;margin:0 4px}
+  .fold-b1 .franja.b1::after,.fold-b2 .franja.b2::after,.fold-b3 .franja.b3::after{transform:rotate(-45deg)}
+  .fold-b1 .g-b1,.fold-b2 .g-b2,.fold-b3 .g-b3{display:none!important}
+}
+/* teclado en móvil: hojas por encima del teclado */
+.ov{bottom:var(--kb,0px);transition:bottom .15s}
 </style>
 <script>
 const OWNER='guillxm',REPO='panel-datos',FILE='tasks.json',TOP=5;
@@ -661,7 +676,7 @@ function fold(label,count,cls){
   const sm=document.createElement('summary');sm.textContent=label;const em=document.createElement('em');em.textContent=count;sm.append(em);
   const body=document.createElement('div');body.className='body';det.append(sm,body);return[det,body];
 }
-function franja(txt,cls){const f=document.createElement('div');f.className='franja '+(cls||'');f.textContent=txt;f.append(document.createElement('i'));return f}
+function franja(txt,cls,n){const f=document.createElement('div');f.className='franja '+(cls||'');f.textContent=txt;f.append(document.createElement('i'));if(n!=null){f.dataset.fold=cls;f.setAttribute('role','button');f.tabIndex=0;const c=document.createElement('b');c.className='fcount';c.textContent=n;f.append(c)}return f}
 function render(){
   const prev=document.querySelector('.edit'),keep=prev&&{id:prev.dataset.id,t:prev.querySelector('.ttl').value,w:prev.elements.who.value,d:prev.elements.due.value,f:prev.contains(document.activeElement)&&document.activeElement.name||(prev.contains(document.activeElement)?'ttl':'')};
   renderInner();
@@ -720,12 +735,13 @@ function renderInner(){
     const day=pend;
     if(S.tab==='trabajo'){
       const B=[['Primera hora · Ajustes Step 2','b1',1],['Media mañana · Impacto FRC','b2',2],['Tarde · Resto','b3',3]];let i=0;
-      for(const[l,c,pr]of B){const g=day.filter(t=>t.p===pr);if(!g.length)continue;dia.append(franja(l,c));g.forEach(t=>dia.append(fila(t,++i)))}
+      for(const[l,c,pr]of B){const g=day.filter(t=>t.p===pr);if(!g.length)continue;dia.append(franja(l,c,g.length));g.forEach(t=>{const r=fila(t,++i);r.classList.add('g-'+c);dia.append(r)})}
     }else day.forEach((t,i)=>dia.append(fila(t,i+1)));
   }else{dia.append(hd);renderWeek(pend,dia)}
   const done=mine.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   if(done.length){const[det,body]=fold('Hechas',done.length,'hechas');done.slice(0,30).forEach(t=>body.append(fila(t)));rest.append(det)}
   }
+  applyFolds();
   renderCierre();
   renderEditModal();
   const ed=document.querySelector('.edit .ttl');if(ed&&document.activeElement===document.body)ed.focus();
@@ -909,6 +925,14 @@ function renderCierre(){
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a="del"],[data-ca="soltar"]');if(!b)return;
+  if(b.classList.contains('armed'))return; // segundo toque: borra
+  e.stopImmediatePropagation();e.preventDefault();
+  document.querySelectorAll('.armed').forEach(x=>{x.classList.remove('armed');x.innerHTML=x.dataset.orig});
+  b.dataset.orig=b.innerHTML;b.classList.add('armed');b.textContent=b.classList.contains('go')?'¿Borrar?':'¿Seguro?';
+  clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected&&b.classList.contains('armed')){b.classList.remove('armed');b.innerHTML=b.dataset.orig}},3500);
+},true);
+document.addEventListener('click',e=>{
   const row=e.target.closest('.fila,.edit'),a=e.target.closest('[data-a]');
   if(!row||!a)return;
   const t=S.tasks.find(x=>x.id===row.dataset.id);if(!t)return;
@@ -991,8 +1015,27 @@ document.addEventListener('submit',e=>{
   if(t.who)nt.who=t.who;if(t.due)nt.due=t.due;S.tasks.push(nt);
   handled.add(t.id);cierrePart=null;cierreTxt='';S.dirty=true;persist();render();queueSync();
 });
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fold]');if(!f||!matchMedia('(max-width:699px)').matches)return;
+  const k=f.dataset.fold,a=S.folds||(S.folds=[]),i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);persist();applyFolds()});
+function applyFolds(){const d=$('dia');if(!d)return;for(const k of['b1','b2','b3'])d.classList.toggle('fold-'+k,(S.folds||[]).includes(k))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cierreOpen){cierreOpen=false;render()}});
 
+/* teclado en móvil */
+(function(){const vv=window.visualViewport;if(!vv)return;
+  const kb=()=>Math.max(0,innerHeight-vv.height-vv.offsetTop);
+  function fit(){
+    const k=kb();document.documentElement.style.setProperty('--kb',k+'px');
+    if(k<80)return;
+    const a=document.activeElement;if(!a||!/INPUT|TEXTAREA/.test(a.tagName))return;
+    if(a.closest('.ov'))return; // las hojas ya suben solas
+    const box=a.closest('.composer,.edit')||a,r=box.getBoundingClientRect(),bottom=vv.offsetTop+vv.height-12;
+    if(r.bottom>bottom){const d=Math.min(r.bottom-bottom,r.top-vv.offsetTop-12);if(d>0)scrollBy({top:d,behavior:'smooth'})}
+  }
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',()=>document.documentElement.style.setProperty('--kb',kb()+'px'));
+  document.addEventListener('focusin',()=>setTimeout(fit,300));
+  document.addEventListener('input',e=>{if(e.target.id==='nuevo')requestAnimationFrame(fit)});
+  document.addEventListener('click',e=>{if(e.target.closest('.composer'))setTimeout(fit,50)});
+})();
 $('pri').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.p=+b.dataset.p;persist();render()});
 for(const a of['trabajo','personal','nota'])$('tab-'+a).addEventListener('click',()=>{S.tab=a;proposals=null;editing=null;persist();render()});
 $('f').addEventListener('submit',e=>{e.preventDefault();add()});
