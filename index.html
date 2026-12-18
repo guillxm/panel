@@ -27,7 +27,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;
   padding:max(20px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom));
   background-image:radial-gradient(1200px 500px at 100% -10%,var(--accbg),transparent 60%)}
-main{max-width:600px;margin:0 auto}
+main{max-width:none;margin:0}
 button{font:inherit;color:inherit}
 button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
@@ -337,6 +337,24 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-vi
 /* estado de sincronización */
 #sync{border-color:var(--hair);font-weight:500}
 .vacio{border-radius:20px;border-width:1px}
+/* ===== ancho completo ===== */
+@media (min-width:1000px){
+  body{padding:32px clamp(28px,3vw,56px) 48px}
+  main{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);column-gap:clamp(28px,3vw,56px);align-items:start}
+  .top{grid-column:1/-1;grid-row:1}
+  #conectar{grid-column:1/-1;grid-row:2}
+  .tabs{grid-column:1;grid-row:3}
+  .composer{grid-column:1;grid-row:4}
+  #resto{grid-column:1;grid-row:5}
+  .ajustes{grid-column:1;grid-row:6}
+  #dia{grid-column:2;grid-row:3/span 5;margin-bottom:0}
+  #fecha{font-size:42px}
+  .dhead h2{font-size:34px}
+  #dia .fila{padding:18px 14px 18px 22px}
+  #dia .t{font-size:16.5px}
+  .rev{margin-bottom:28px}
+}
+@media (min-width:1500px){main{grid-template-columns:420px minmax(0,1fr)}}
 </style>
 <script>
 const OWNER='guillxm',REPO='panel-datos',FILE='tasks.json',TOP=5;
