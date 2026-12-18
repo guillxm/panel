@@ -850,8 +850,7 @@ function renderEditModal(){
 /* ---------- cierre del día ---------- */
 function cierreItems(){
   const pend=live().filter(t=>t.area===S.tab&&!t.done&&!t.review).sort(order);
-  const top=new Set(pend.slice(0,TOP).map(t=>t.id));
-  return pend.filter(t=>top.has(t.id)||t.doing||urgent(t));
+  return pend;
 }
 function renderCierre(){
   let ov=$('cierre');
