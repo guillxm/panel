@@ -516,6 +516,11 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 }
 /* teclado en móvil: hojas por encima del teclado */
 .ov{bottom:var(--kb,0px);transition:bottom .15s}
+/* en curso */
+.rev.curso{border-color:color-mix(in srgb,var(--p2) 45%,transparent);background:linear-gradient(180deg,var(--p2bg),color-mix(in srgb,var(--p2bg) 35%,var(--bg)))}
+.rev.curso h3{color:var(--p2)}
+.rev.curso h3::before{background:var(--p2);box-shadow:0 0 0 3px color-mix(in srgb,var(--p2) 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
+.rev.curso .fila.doing{background:var(--card)}
 </style>
 <script>
 const OWNER='guillxm',REPO='panel-datos',FILE='tasks.json',TOP=5;
@@ -709,11 +714,18 @@ function renderInner(){
   const rest=$('resto');rest.replaceChildren();
   if(S.tab==='nota'){renderNotes(mine,dia)}
   else{
+  for(const t of S.tasks)if(t.area==='personal'&&t.review&&!t.done){t.review=false;t.done=true;t.doneAt=t.reviewAt||Date.now();t.updated=Date.now();S.dirty=true;persist();queueSync()}
   const pend=mine.filter(t=>!t.done&&!t.review).sort(order);
   const revs=mine.filter(t=>t.review&&!t.done).sort((a,b)=>(a.reviewAt||0)-(b.reviewAt||0));
   const sod=new Date();sod.setHours(0,0,0,0);
   doneTodayN=mine.filter(t=>t.done&&(t.doneAt||0)>=sod.getTime()).length+revs.length;
   const dayTotal=pend.length+doneTodayN;frac=dayTotal?doneTodayN/dayTotal:0;
+  const curso=S.tab==='trabajo'?pend.filter(t=>t.doing):[];
+  if(curso.length){
+    const r=document.createElement('div');r.className='rev curso';
+    const h3=document.createElement('h3');h3.textContent='En curso · '+curso.length;r.append(h3);
+    curso.forEach(t=>r.append(fila(t)));dia.append(r);
+  }
   if(revs.length){
     const r=document.createElement('div');r.className='rev';
     const h3=document.createElement('h3');h3.textContent='Por revisar · '+revs.length;r.append(h3);
@@ -731,8 +743,8 @@ function renderInner(){
     const cb=document.createElement('button');cb.type='button';cb.className='cierreBtn'+(S.closed===todayS()+S.tab?' done':'');cb.dataset.cierre='1';
     cb.textContent=S.closed===todayS()+S.tab?'Día cerrado':'Cerrar el día';
     right.append(pg,cb);hd.append(right);dia.append(hd);
-    if(!pend.length){const v=document.createElement('div');v.className='vacio';v.innerHTML='<b>Todo despejado</b>Nada pendiente en esta pestaña.';dia.append(v)}
-    const day=pend;
+    if(!pend.length&&!curso.length){const v=document.createElement('div');v.className='vacio';v.innerHTML='<b>Todo despejado</b>Nada pendiente en esta pestaña.';dia.append(v)}
+    const day=S.tab==='trabajo'?pend.filter(t=>!t.doing):pend;
     if(S.tab==='trabajo'){
       const B=[['Primera hora · Ajustes Step 2','b1',1],['Media mañana · Impacto FRC','b2',2],['Tarde · Resto','b3',3]];let i=0;
       for(const[l,c,pr]of B){const g=day.filter(t=>t.p===pr);if(!g.length)continue;dia.append(franja(l,c,g.length));g.forEach(t=>{const r=fila(t,++i);r.classList.add('g-'+c);dia.append(r)})}
@@ -939,7 +951,10 @@ document.addEventListener('click',e=>{
   const k=a.dataset.a,now=Date.now();
   if(k==='edit'){editing=t.id;render();return}
   if(k==='cancel'){editing=null;render();return}
-  if(k==='chk'){
+  if(k==='chk'&&t.area!=='trabajo'){
+    if(t.done){t.done=false;t.doneAt=null}else{t.done=true;t.doneAt=now;t.doing=false;t.review=false}
+  }
+  else if(k==='chk'){
     if(t.done){t.done=false;t.doneAt=null;t.review=false}
     else if(t.review){t.review=false;t.reviewAt=null}
     else{t.review=true;t.reviewAt=now;t.doing=false}
