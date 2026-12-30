@@ -522,6 +522,13 @@ html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .rev.curso h3{color:var(--p2)}
 .rev.curso h3::before{background:var(--p2);box-shadow:0 0 0 3px color-mix(in srgb,var(--p2) 25%,transparent);animation:pulse 1.6s ease-in-out infinite}
 .rev.curso .fila.doing{background:var(--card)}
+/* descripción */
+.desc{display:block;margin:5px 0 2px;font-size:13.5px;line-height:1.45;font-weight:400;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere;max-width:75ch}
+.week .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+.edit .nt{display:block;margin-top:10px}
+.edit .nt textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14px;line-height:1.45;font-weight:400;text-transform:none;letter-spacing:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.edit .nt textarea:focus{outline:none;border-color:var(--acc)}
+.edit.isnota .nt{display:none}
 </style>
 <script>
 const OWNER='guillxm',REPO='panel-datos',FILE='tasks.json',TOP=5;
@@ -649,11 +656,12 @@ function meta(t){
   else if(age>=3)pill('stuck',age+' días en la lista',IC_CLK);
   return m;
 }
+function desc(t){const q=document.createElement('span');q.className='desc';q.textContent=t.note;return q}
 function editor(t){
   const f=document.createElement('form');f.className='edit';f.dataset.id=t.id;f.autocomplete='off';
-  f.innerHTML='<textarea class="ttl" rows="2" aria-label="Tarea"></textarea><div class="two"><label>Quién<input name="who" type="text" list="whos"></label><label>Para cuándo<input name="due" type="date"></label></div><div class="acts"><button type="button" class="del2" data-a="del">Borrar tarea</button><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button type="submit" class="primary" style="padding:9px 16px">Guardar</button></div>';
+  f.innerHTML='<textarea class="ttl" rows="2" aria-label="Tarea"></textarea><label class="nt">Descripción<textarea name="note" rows="3" placeholder="Opcional: contexto, dudas, qué preguntar…"></textarea></label><div class="two"><label>Quién<input name="who" type="text" list="whos"></label><label>Para cuándo<input name="due" type="date"></label></div><div class="acts"><button type="button" class="del2" data-a="del">Borrar tarea</button><span class="sp"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button type="submit" class="primary" style="padding:9px 16px">Guardar</button></div>';
   if(t.area==='nota')f.classList.add('isnota');
-  f.querySelector('.ttl').value=t.title;f.elements.who.value=t.who||'';f.elements.due.value=t.due||'';
+  f.querySelector('.ttl').value=t.title;f.elements.who.value=t.who||'';f.elements.due.value=t.due||'';f.elements.note.value=t.note||'';
   return f;
 }
 function fila(t,n,mode){
@@ -669,7 +677,7 @@ function fila(t,n,mode){
   const c=document.createElement('button');c.className='chk';c.type='button';c.innerHTML=mode==='rev'?SVG_REV:(t.doing&&!t.done?SVG_DOING:SVG_CHK);c.dataset.a='chk';
   c.setAttribute('aria-label',t.done?'Volver a pendiente':mode==='rev'?'Volver a pendiente':'Hecha: pasar a revisión');
   const tx=document.createElement('div');tx.className='tx';tx.dataset.a='edit';
-  const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s,meta(t));
+  const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);if(t.note&&!t.done)tx.append(desc(t));tx.append(meta(t));
   d.append(c,tx);
   if(mode==='rev'){
     const ok=document.createElement('button');ok.className='okb';ok.type='button';ok.dataset.a='ok';ok.innerHTML=SVG_CHK;ok.append(document.createTextNode('Revisado'));d.append(ok);
@@ -687,10 +695,10 @@ function fold(label,count,cls){
 }
 function franja(txt,cls,n){const f=document.createElement('div');f.className='franja '+(cls||'');f.textContent=txt;f.append(document.createElement('i'));if(n!=null){f.dataset.fold=cls;f.setAttribute('role','button');f.tabIndex=0;const c=document.createElement('b');c.className='fcount';c.textContent=n;f.append(c)}return f}
 function render(){
-  const prev=document.querySelector('.edit'),keep=prev&&{id:prev.dataset.id,t:prev.querySelector('.ttl').value,w:prev.elements.who.value,d:prev.elements.due.value,f:prev.contains(document.activeElement)&&document.activeElement.name||(prev.contains(document.activeElement)?'ttl':'')};
+  const prev=document.querySelector('.edit'),keep=prev&&{id:prev.dataset.id,t:prev.querySelector('.ttl').value,w:prev.elements.who.value,d:prev.elements.due.value,n:prev.elements.note.value,f:prev.contains(document.activeElement)&&document.activeElement.name||(prev.contains(document.activeElement)?'ttl':'')};
   renderInner();
   const now=document.querySelector('.edit');
-  if(keep&&now&&now.dataset.id===keep.id){now.querySelector('.ttl').value=keep.t;now.elements.who.value=keep.w;now.elements.due.value=keep.d;
+  if(keep&&now&&now.dataset.id===keep.id){now.querySelector('.ttl').value=keep.t;now.elements.who.value=keep.w;now.elements.due.value=keep.d;now.elements.note.value=keep.n;
     if(keep.f){(keep.f==='ttl'?now.querySelector('.ttl'):now.elements[keep.f]).focus()}}
 }
 function renderInner(){
@@ -880,14 +888,14 @@ function renderEditModal(){
   let ov=$('editov');
   const t=editing&&S.view==='semana'&&S.tab!=='nota'&&S.tasks.find(x=>x.id===editing);
   if(!t){if(ov)ov.remove();return}
-  const prev=ov&&ov.querySelector('.edit'),keep=prev&&prev.dataset.id===t.id&&{t:prev.querySelector('.ttl').value,w:prev.elements.who.value,d:prev.elements.due.value};
+  const prev=ov&&ov.querySelector('.edit'),keep=prev&&prev.dataset.id===t.id&&{t:prev.querySelector('.ttl').value,w:prev.elements.who.value,d:prev.elements.due.value,n:prev.elements.note.value};
   if(!ov){ov=document.createElement('div');ov.id='editov';ov.className='ov';document.body.append(ov)}
   ov.replaceChildren();
   const sh=document.createElement('div');sh.className='sheet small';
   const hd=document.createElement('div');hd.className='shead';const h=document.createElement('h2');h.textContent='Editar tarea';
   const x=document.createElement('button');x.type='button';x.className='go';x.dataset.a='cancel';x.innerHTML=SVG_DEL;x.setAttribute('aria-label','Cerrar');
   const f=editor(t);hd.append(h);sh.append(hd,f);ov.append(sh);
-  if(keep){f.querySelector('.ttl').value=keep.t;f.elements.who.value=keep.w;f.elements.due.value=keep.d}
+  if(keep){f.querySelector('.ttl').value=keep.t;f.elements.who.value=keep.w;f.elements.due.value=keep.d;f.elements.note.value=keep.n}
   else setTimeout(()=>{const a=f.querySelector('.ttl');a.focus();a.setSelectionRange(a.value.length,a.value.length)},0);
 }
 
@@ -916,7 +924,7 @@ function renderCierre(){
     const cl=document.createElement('div');cl.className='clist';sh.append(cl);
     left.forEach(t=>{
       const r=document.createElement('div');r.className='crow p'+t.p;
-      const tx=document.createElement('div');tx.className='tx';const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s,meta(t));r.append(tx);
+      const tx=document.createElement('div');tx.className='tx';const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);if(t.note&&!t.done)tx.append(desc(t));tx.append(meta(t));r.append(tx);
       if(cierrePart===t.id){
         const f=document.createElement('form');f.className='cpart';f.dataset.ca='partsave';f.dataset.id=t.id;
         f.innerHTML='<input id="partirIn" class="input" placeholder="Primer paso pequeño (5-15 min)" autocomplete="off"><button class="primary" type="submit">Crear</button><button class="btn" type="button" data-ca="partcancel">×</button>';
@@ -967,7 +975,7 @@ document.addEventListener('click',e=>{
   else if(k==='ok'){t.review=false;t.done=true;t.doneAt=now}
   else if(k==='pri')t.p=nextP(t.area,t.p);
   else if(k==='go')t.doing=!t.doing;
-  else if(k==='del'){t.deleted=true;t.title='';delete t.who;editing=null}
+  else if(k==='del'){t.deleted=true;t.title='';delete t.who;delete t.note;editing=null}
   touch(t);
 });
 document.addEventListener('submit',e=>{
@@ -977,6 +985,7 @@ document.addEventListener('submit',e=>{
   const w=f.elements.who.value.trim(),d=f.elements.due.value;
   if(w)t.who=w;else delete t.who;
   if(d)t.due=d;else delete t.due;
+  const nt=f.elements.note.value.trim();if(nt)t.note=nt;else delete t.note;
   editing=null;touch(t);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing){editing=null;render()}});
@@ -998,7 +1007,7 @@ document.addEventListener('click',e=>{
     if(!t)return;
     if(k==='sigue'){handled.add(t.id);render()}
     else if(k==='manana'){t.due=plusDays(1);t.doing=false;handled.add(t.id);touch(t)}
-    else if(k==='soltar'){t.deleted=true;t.title='';delete t.who;handled.add(t.id);touch(t)}
+    else if(k==='soltar'){t.deleted=true;t.title='';delete t.who;delete t.note;handled.add(t.id);touch(t)}
     else if(k==='partir'){cierrePart=t.id;cierreTxt='';render();setTimeout(()=>$('partirIn')&&$('partirIn').focus(),0)}
     return;
   }
