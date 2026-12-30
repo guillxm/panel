@@ -677,7 +677,7 @@ function fila(t,n,mode){
   const c=document.createElement('button');c.className='chk';c.type='button';c.innerHTML=mode==='rev'?SVG_REV:(t.doing&&!t.done?SVG_DOING:SVG_CHK);c.dataset.a='chk';
   c.setAttribute('aria-label',t.done?'Volver a pendiente':mode==='rev'?'Volver a pendiente':'Hecha: pasar a revisión');
   const tx=document.createElement('div');tx.className='tx';tx.dataset.a='edit';
-  const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);if(t.note&&!t.done)tx.append(desc(t));tx.append(meta(t));
+  const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);if(t.note)tx.append(desc(t));tx.append(meta(t));
   d.append(c,tx);
   if(mode==='rev'){
     const ok=document.createElement('button');ok.className='okb';ok.type='button';ok.dataset.a='ok';ok.innerHTML=SVG_CHK;ok.append(document.createTextNode('Revisado'));d.append(ok);
@@ -924,7 +924,7 @@ function renderCierre(){
     const cl=document.createElement('div');cl.className='clist';sh.append(cl);
     left.forEach(t=>{
       const r=document.createElement('div');r.className='crow p'+t.p;
-      const tx=document.createElement('div');tx.className='tx';const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);if(t.note&&!t.done)tx.append(desc(t));tx.append(meta(t));r.append(tx);
+      const tx=document.createElement('div');tx.className='tx';const s=document.createElement('span');s.className='t';s.textContent=t.title;tx.append(s);if(t.note)tx.append(desc(t));tx.append(meta(t));r.append(tx);
       if(cierrePart===t.id){
         const f=document.createElement('form');f.className='cpart';f.dataset.ca='partsave';f.dataset.id=t.id;
         f.innerHTML='<input id="partirIn" class="input" placeholder="Primer paso pequeño (5-15 min)" autocomplete="off"><button class="primary" type="submit">Crear</button><button class="btn" type="button" data-ca="partcancel">×</button>';
